@@ -1,0 +1,15 @@
+node_modules/
+dist/
+dist-demo/
+.wrangler/
+test-results/
+playwright-report/
+worker/worker-configuration.d.ts
+# 自己的設定和金鑰 / your own settings and keys
+wrangler.jsonc
+.env*
+.dev.vars*
+*.pem
+*.key
+# 備份檔 / exported backups
+*backup*.json

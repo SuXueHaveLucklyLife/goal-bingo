@@ -1,0 +1,23 @@
+{
+  // 複製成 wrangler.jsonc 再修改。wrangler.jsonc 不會進版本控制。
+  // Copy this file to wrangler.jsonc and edit it. wrangler.jsonc is git-ignored.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // First part of the URL. Don't change it after launch: saved data belongs to the URL.
+  "name": "my-goal-bingo",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-31",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  "assets": { "directory": "./dist", "run_worker_first": ["/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "REMINDERS", "class_name": "Reminders" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Reminders"] }],
+  "vars": {
+    // Your site's full URL
+    "SITE": "https://my-goal-bingo.example.workers.dev",
+    // Public key only. Store the private key with: npx wrangler secret put VAPID_PRIVATE_KEY
+    "VAPID_PUBLIC_KEY": "YOUR_PUBLIC_KEY"
+  },
+  "secrets": { "required": ["VAPID_PRIVATE_KEY"] },
+  "observability": { "enabled": true }
+}

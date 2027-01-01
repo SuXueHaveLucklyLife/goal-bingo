@@ -1,0 +1,33 @@
+{
+  "name": "goal-bingo",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/build.mjs",
+    "build:push": "node scripts/build.mjs --push",
+    "build:demo": "node scripts/build.mjs --demo",
+    "push:keys": "node scripts/push-keys.mjs",
+    "screenshots": "node scripts/build.mjs tests && node scripts/screenshots.mjs",
+    "types": "wrangler types worker/worker-configuration.d.ts -c wrangler.example.jsonc --strict-vars=false",
+    "typecheck": "npm run types && tsc --noEmit && tsc --noEmit -p worker",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "fake-indexeddb": "^6.2.9",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  },
+  "dependencies": {
+    "preact": "^11.3.0"
+  },
+  "license": "MIT",
+  "description": "A yearly 4x4 goal bingo board with hidden rewards. Works offline, keeps data on your device."
+}

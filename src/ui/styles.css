@@ -1,0 +1,252 @@
+@font-face{font-family:'Bingo Num';src:url('../assets/numbers.woff2') format('woff2');font-display:block}
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--bg:#07050a;--ink:#fbf3f6;--sub:rgba(255,235,242,.85);--veil:rgba(5,3,7,.7);--sheet:rgba(28,18,25,.97);--field:rgba(0,0,0,.35);--chip:rgba(0,0,0,.34);--edge:rgba(255,255,255,.2);--line:#fff;--warn:#ffd27a;--danger:#ffb4b4;--shade:rgba(0,0,0,.8);--halo:0 1px 3px rgba(0,0,0,.55);--hot:255,105,130;color-scheme:dark}
+:root.light{--bg:#fffbe6;--ink:#5b3345;--sub:#7a4f62;--veil:rgba(160,96,122,.36);--sheet:rgba(255,248,240,.98);--field:rgba(255,255,255,.75);--chip:rgba(255,255,255,.72);--edge:rgba(214,130,160,.42);--line:#d9578a;--warn:#8f4a00;--danger:#a3123a;--shade:rgba(196,110,142,.5);--halo:0 0 6px rgba(255,255,255,.8);color-scheme:light}
+*{box-sizing:border-box}
+html,body,#app{height:100%;margin:0}
+/* iOS 26 以後，主畫面 App 的可用高度會少算一個狀態列，底部露出黑底。網頁本身至少和螢幕一樣高時，iOS 才會給滿版（WebKit 301108）。
+   萬一系統還是留了一條，html 的底色會接近背景，不會是全黑 */
+html{background:color-mix(in srgb,var(--bg) 78%,var(--orb-c,var(--bg)))}
+@media (display-mode:standalone),(display-mode:fullscreen){html{min-height:min(100lvh,calc(100% + var(--sat)))}}
+:root{--sans:'PingFang TC','Noto Sans TC','Microsoft JhengHei',system-ui,sans-serif}
+/* 英文先用拉丁字型：中文字型的撇號和引號會變成全形寬度 */
+:root:lang(en){--sans:-apple-system,'SF Pro Text','Segoe UI',Roboto,'Helvetica Neue','PingFang TC','Noto Sans TC','Microsoft JhengHei',system-ui,sans-serif}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+h1,h2,p{margin:0}
+h1{font-size:26px;padding:0 8px}
+h2{font-size:20px;line-height:1.4;overflow-wrap:anywhere}
+.num{letter-spacing:.02em;font-family:'Bingo Num',var(--sans)}
+.small{font-size:14px;color:var(--sub);overflow-wrap:anywhere}
+.warn{color:var(--warn)}
+.pad{padding:0 8px}
+.grow{flex:1;min-width:0}
+.app{position:fixed;left:0;right:0;top:var(--vt,0);height:var(--vh,100%);overflow:hidden;display:flex;flex-direction:column}
+.shell{position:relative;flex:1;min-height:0;width:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column}
+main{--dock:calc(96px + max(12px,var(--sab)));flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:0 12px var(--dock);scroll-padding:calc(76px + var(--sat)) 0 var(--dock);display:flex;flex-direction:column;gap:12px}
+main.on-board{scroll-padding-top:calc(130px + var(--sat));gap:10px}
+main>*{flex:none}
+/* 選單漂浮在內容上面，內容會從玻璃底下捲過去 */
+.dock{position:absolute;z-index:3;left:12px;right:12px;bottom:max(12px,var(--sab));display:grid;gap:6px;pointer-events:none}
+.dock>*{pointer-events:auto}
+/* 內容靠近選單時淡出，不和選單或黃色標示的文字重疊 */
+.dock::before{content:"";position:absolute;z-index:-1;inset:-44px -12px calc(-1*max(12px,var(--sab)));pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(transparent,var(--under) 42px);--under:color-mix(in srgb,var(--bg) 90%,rgb(var(--hot)))}
+.dock.more:not(:empty)::before{opacity:1}
+.end{height:1px;margin-top:-13px}.on-board .end{margin-top:-11px}
+.example-banner{justify-self:center;font-size:12px;font-weight:700;line-height:20px;padding:0 10px;border-radius:99px;background:#ffd27a;color:#2a1600}
+/* 鍵盤打開時：收起選單，讓出空間 */
+.kb .dock{display:none}.kb main{--dock:16px;scroll-padding-top:16px}.kb .title{position:relative}
+.backdrop{position:fixed;inset:0;height:100lvh;pointer-events:none;background:radial-gradient(300px circle at 50px 70px,color-mix(in srgb,var(--orb-a) 50%,transparent),transparent),radial-gradient(280px circle at 100% 54%,color-mix(in srgb,var(--orb-b) 30%,transparent),transparent),radial-gradient(300px circle at 36% 100%,color-mix(in srgb,var(--orb-c) 36%,transparent),transparent),var(--bg)}
+.backdrop canvas{display:block;width:100%;height:100%}
+.backdrop:not([data-gl]) canvas{visibility:hidden}
+.w{white-space:nowrap}.w.long{white-space:normal;-webkit-hyphens:auto;hyphens:auto}
+h2:has(.w){word-break:keep-all;text-wrap:balance}
+/* 那句話固定在最上方；有東西捲到後面時才出現霧面 */
+.motto,.title{position:sticky;top:0;z-index:2;padding:calc(14px + var(--sat)) 8px 4px}
+.title{padding-top:calc(20px + var(--sat));line-height:1.4}
+.failure:first-child{margin-top:calc(14px + var(--sat))}
+.motto{font:600 22px/1.45 ui-serif,'New York',Georgia,'Songti TC','Noto Serif TC','PMingLiU',serif;text-shadow:0 0 26px rgba(var(--hot),.8),var(--halo)}
+.light .motto{text-shadow:0 0 18px rgba(255,255,255,.9)}
+.motto::before,.title::before{content:"";position:absolute;z-index:-1;inset:0 -12px -26px;opacity:0;transition:opacity .25s;background:color-mix(in srgb,var(--bg) 90%,rgb(var(--hot)));-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.motto.over::before,.title.over::before{opacity:1}
+.motto span{display:block;overflow-wrap:anywhere;text-wrap:balance}
+.motto span:empty{height:.6em}
+.stats{display:flex;align-items:baseline;gap:14px;padding:0 8px;font-size:14px;line-height:1.5}
+.stats b{font:700 16px/1.5 'Bingo Num',var(--sans)}
+.small-btn.ghost{margin-left:auto;font-size:14px;min-height:44px;padding:0 12px}
+/* 漂浮的玻璃：選單、月份、最急的目標 */
+.lens{position:relative;isolation:isolate;background:radial-gradient(120% 90% at 12% -30%,rgba(255,255,255,.26),transparent 55%),linear-gradient(140deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 45%,rgba(255,255,255,.06)),rgba(7,5,10,.4);-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);border:0;box-shadow:inset 0 1px 1px rgba(255,255,255,.28),inset 0 -8px 14px -10px rgba(var(--hot),.55),0 16px 28px -16px var(--shade)}
+.light .lens{background:radial-gradient(120% 90% at 12% -30%,#fff,transparent 60%),linear-gradient(140deg,rgba(255,255,255,.74),rgba(255,236,242,.42) 50%,rgba(255,255,255,.62))}
+/* 迎光和背光的邊比較亮，像打磨過的玻璃邊 */
+.lens::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;padding:1.2px;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.95),rgba(255,255,255,.14) 28%,rgba(255,255,255,.1) 62%,rgba(var(--hot),.8) 86%,rgba(255,255,255,.7));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.light .lens::before{background:linear-gradient(125deg,#fff,rgba(217,87,138,.4) 30%,rgba(217,87,138,.28) 65%,rgba(var(--hot),.9) 88%,#fff)}
+.months{border-radius:999px;padding:4px;display:flex;align-items:center}
+.switch{flex:none;display:flex;align-items:center;gap:5px;min-height:44px;padding:0 11px 0 12px;border:0;border-right:1px solid var(--edge);background:none;font-size:14px;font-weight:700;border-radius:22px 0 0 22px;text-shadow:var(--halo);-webkit-tap-highlight-color:transparent}
+svg path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.switch svg{width:16px;height:16px}
+.months .track{flex:1;min-width:0;margin-left:3px}
+.track{position:relative;display:flex;gap:2px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:999px}
+.drop{position:absolute;z-index:0;border-radius:999px;pointer-events:none;background:radial-gradient(80% 42% at 34% 0,rgba(255,255,255,.42),transparent 90%),linear-gradient(140deg,rgba(255,255,255,.1),rgba(var(--hot),.34)),rgba(20,10,16,.34);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -3px 6px rgba(var(--hot),.45),0 4px 12px -4px rgba(var(--hot),.7);transition:transform .55s cubic-bezier(.3,1.45,.5,1),width .55s cubic-bezier(.3,1.45,.5,1)}
+.light .drop{background:radial-gradient(90% 70% at 30% 0,#fff,transparent 75%),linear-gradient(140deg,#fff,rgba(var(--hot),.5))}
+.track.more-right{--fr:44px}.track.more-left{--fl:44px}
+.track.more-left,.track.more-right{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent)}
+.track .drop{left:0;top:0;bottom:0;width:var(--w,58px);transform:translateX(var(--x,0))}
+.pill{position:relative;z-index:1;flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:0;background:none;color:var(--sub);font-size:14px;text-shadow:var(--halo)}
+.pill .dot{margin-right:5px}.pill:has(.dot){padding:0 9px}
+.pill.on{color:var(--ink);font-weight:700}
+.tabs{border-radius:999px;padding:5px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+/* 內容會捲到選單後面，底色要夠實，文字才不會疊在一起 */
+.tabs.lens{background-color:color-mix(in srgb,color-mix(in srgb,var(--bg) 82%,rgb(var(--hot))) 88%,transparent)}
+.tabs .pill{min-height:48px;font-size:15px}
+.tabs .drop{left:5px;top:5px;bottom:5px;width:calc((100% - 10px)/3)}
+.tabs.at-rewards .drop{transform:translateX(100%)}.tabs.at-settings .drop{transform:translateX(200%)}
+.board{position:relative}
+.board canvas{position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);pointer-events:none}
+.board:not([data-gl]) canvas,.board[data-gl] svg{display:none}
+.board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 0 6px rgba(var(--hot),.9))}
+.board path{fill:none;stroke:var(--line);stroke-width:6;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.grid{position:relative;display:grid;padding:3px;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+/* 一般的玻璃格子；能用 WebGL 時，玻璃由畫布來畫，這裡只留文字 */
+.cell{position:relative;aspect-ratio:.83;min-width:0;overflow:hidden;padding:3px;border-radius:19px;border:1px solid var(--edge);background:linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.04) 55%,rgba(255,255,255,.09));box-shadow:inset 0 1px 0 rgba(255,255,255,.36),0 12px 22px -12px var(--shade);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-shadow:var(--halo);transition:transform .45s cubic-bezier(.3,1.5,.5,1),opacity .4s;-webkit-tap-highlight-color:transparent}
+.light .cell{background:linear-gradient(145deg,rgba(255,255,255,.7),rgba(255,240,244,.35) 55%,rgba(255,255,255,.5))}
+.cell:active{transform:scale(.95)}
+[data-gl] .cell{background:none;border-color:transparent;box-shadow:none}
+:not([data-gl])>.grid>.cell.done{background:linear-gradient(145deg,rgba(var(--hot),.62),rgba(var(--hot),.28) 60%,rgba(var(--hot),.44)),var(--base,#1c0f17)}
+.light :not([data-gl])>.grid>.cell.done{--base:#fff3f0}
+:not([data-gl])>.grid>.cell.lined{border-color:var(--line);box-shadow:0 0 16px -2px rgba(var(--hot),.9)}
+.cell.dim{opacity:.22}
+.cell.picked{outline:3px solid var(--warn)}
+.cell-name{max-width:100%;font-size:14px;font-weight:500;line-height:1.22;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.cell-count,.cell-due{font-size:12px;font-weight:700;line-height:16px;white-space:nowrap}
+.cell-meta{display:flex;flex-direction:column;align-items:center;max-width:100%}
+/* 放不下時，分類和進度併成一行 */
+.cell.tight .cell-meta{flex-direction:row;gap:5px}
+.cell.no-dot .cell-meta i{display:none}
+.cell .tag{font-size:12px;line-height:16px;gap:4px;max-width:100%}
+/* 分類：小圓點加名稱，沒有底色；「已逾期」「快到期」是有底色的標籤，不會混淆。圓點不用黃、橘色 */
+.tag{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dot{--d:currentColor;flex:none;display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--d);box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.cell .dot{width:7px;height:7px}
+.dot.none{background:none;box-shadow:inset 0 0 0 1.5px currentColor}
+.d0{--d:#8fd8ff}.d1{--d:#c3adff}.d2{--d:#8be8b4}.d3{--d:#ffffff}.d4{--d:#5fe3e3}.d5{--d:#c5e67c}.d6{--d:#a9bcff}.d7{--d:#f0b3ff}
+.light .dot:not(.none){box-shadow:0 0 0 1px rgba(255,255,255,.8)}
+.light .d0{--d:#1a74a6}.light .d1{--d:#6b4cc8}.light .d2{--d:#177a4c}.light .d3{--d:#3c3440}.light .d4{--d:#0b7a7a}.light .d5{--d:#557a10}.light .d6{--d:#3550b8}.light .d7{--d:#9a2bb0}
+.cell-due{padding:0 6px;border-radius:9px;background:var(--chip)}
+.cell.soon .cell-due{background:color-mix(in srgb,rgb(var(--hot)) 52%,#1c0f17)}
+.light .cell.soon .cell-due{background:rgba(var(--hot),.55)}
+.cell.overdue .cell-due{background:#ffd27a;color:#2a1600;text-shadow:none}
+.urgent{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 16px;border-radius:20px;text-align:left;font-size:15px}
+.urgent span{flex:1;min-width:0}
+.urgent b{white-space:nowrap}
+.row{display:flex;align-items:center;gap:10px}
+.row.top{align-items:flex-start}.row.top h2{flex:1;min-width:0}
+.two{align-items:start;display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.three .ghost{padding:0 4px}
+.stack{display:grid;gap:6px;font-size:14px;min-width:0}
+.big{font-size:34px;font-weight:700;line-height:1.1}.big small{font-size:18px}
+.locked{font-weight:700}
+.history{max-height:140px;overflow-y:auto}
+.badge{padding:3px 12px;border-radius:99px;background:#ffd27a;color:#2a1600;font-size:14px;font-weight:700}
+.link{min-height:44px;border:0;background:none;color:var(--sub);text-decoration:underline;font-size:15px}
+.file{position:relative;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
+.file:focus-within{outline:2px solid var(--ink)}
+.file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:16px}
+.failure{padding:12px;border-radius:14px;background:#6b1020;color:#fff}
+.toast{position:absolute;z-index:9;left:0;right:0;bottom:calc(112px + var(--sab));display:flex;justify-content:center;pointer-events:none;padding:0 20px}
+.toast span{padding:10px 18px;border-radius:18px;background:var(--ink);color:var(--bg);font-size:15px}
+/* 卡片：不做背景霧化，長清單捲動才順；底色夠實，文字才清楚 */
+.card{border-radius:26px;padding:18px 16px;display:flex;flex-direction:column;gap:12px;background:radial-gradient(130% 120px at 10% -40px,rgba(255,255,255,.22),transparent 70%),linear-gradient(150deg,rgba(var(--hot),.1),transparent 40%),color-mix(in srgb,var(--bg) 66%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none}
+.light .card{background:radial-gradient(130% 120px at 10% -40px,#fff,transparent 70%),linear-gradient(150deg,rgba(255,255,255,.72),rgba(255,240,244,.56) 50%,rgba(255,255,255,.68))}
+/* 彈出視窗：最上層的玻璃，底色幾乎不透明 */
+.veil{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background:var(--veil);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);padding:calc(12px + var(--sat)) 12px calc(12px + var(--sab));animation:dim .25s}
+.kb .veil{padding:8px 8px 8px}
+.sheet{--fill:color-mix(in srgb,var(--sheet) 92%,rgb(var(--hot)));width:100%;max-width:456px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;border-radius:30px;padding:22px 20px;display:flex;flex-direction:column;gap:14px;border:1.3px solid transparent;background:radial-gradient(120% 150px at 12% -50px,rgba(255,255,255,.2),transparent 75%) padding-box,linear-gradient(var(--fill),var(--fill)) padding-box,linear-gradient(125deg,rgba(255,255,255,.95),rgba(255,255,255,.22) 30%,rgba(255,255,255,.16) 62%,rgba(var(--hot),.9) 88%,rgba(255,255,255,.75)) border-box,var(--fill);box-shadow:0 30px 60px -20px var(--shade),0 0 50px -24px rgba(var(--hot),.9);animation:rise .5s cubic-bezier(.2,1.2,.35,1)}
+.light .sheet{background:radial-gradient(120% 150px at 12% -50px,#fff,transparent 75%) padding-box,linear-gradient(var(--fill),var(--fill)) padding-box,linear-gradient(125deg,#fff,rgba(217,87,138,.45) 40%,rgba(var(--hot),.95) 88%,#fff) border-box,var(--fill)}
+/* 逾期、延期、確認：清楚為主，少一點光 */
+.sheet.calm,.light .sheet.calm{--fill:var(--sheet);background:var(--sheet);border:1px solid var(--edge);box-shadow:0 24px 48px -20px var(--shade);animation:rise .22s ease-out}
+@keyframes dim{from{opacity:0}}
+@keyframes rise{from{transform:translateY(40px);opacity:0}}
+.sheet>*{flex:none}
+.sheet:focus{outline:none}
+.sheet.center{margin:auto 0;text-align:center}
+/* 表單按鈕固定在視窗底部，鍵盤打開時也看得到 */
+.actions{position:sticky;bottom:-22px;z-index:1;display:flex;gap:10px;margin:0 -20px -22px;padding:10px 20px 18px;background:linear-gradient(transparent,var(--fill) 10px)}
+.cta,.ghost{min-height:48px;padding:0 16px;border-radius:999px;border:1px solid var(--edge);font-size:15px;transition:transform .4s cubic-bezier(.3,1.6,.5,1);-webkit-tap-highlight-color:transparent}
+.ghost{background:linear-gradient(140deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 60%,rgba(255,255,255,.1));box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+.light .ghost{background:linear-gradient(140deg,rgba(255,255,255,.95),rgba(255,236,242,.6));box-shadow:inset 0 1px 0 #fff}
+.cta{min-height:50px;font-size:16px;font-weight:700;border-color:rgba(255,255,255,.45);background:radial-gradient(90% 60% at 30% 0,rgba(255,255,255,.26),transparent 80%),linear-gradient(135deg,rgba(var(--hot),.62),rgba(var(--hot),.36)),#1c0f17;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 12px 26px -12px rgba(var(--hot),.85)}
+.light .cta{border-color:#fff;background:radial-gradient(90% 60% at 30% 0,rgba(255,255,255,.7),transparent 80%),linear-gradient(135deg,rgba(var(--hot),.8),rgba(var(--hot),.5)),#fff}
+.calm .cta{box-shadow:none}
+.cta:active,.ghost:active{transform:scale(.96)}
+.ghost.on,.light .ghost.on{background:rgba(var(--hot),.4);border-color:var(--line)}
+.ghost.danger{border-color:currentColor;color:var(--danger)}
+.field{width:100%;min-width:0;min-height:48px;padding:10px 14px;border-radius:16px;border:1px solid var(--edge);background:var(--field);font-size:16px;box-shadow:inset 0 2px 6px -2px var(--shade)}
+.field:focus{outline:2px solid rgb(var(--hot));outline-offset:1px}
+.field::placeholder{color:var(--sub);opacity:.75}
+input.field{height:48px}
+.date,.pick{position:relative;overflow:hidden;height:48px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.date span{flex:1;min-width:0}.date .empty{color:var(--sub)}
+.date svg{flex:none;width:20px;height:20px;opacity:.8}.pick svg{flex:none;width:12px;height:12px;margin-left:auto;pointer-events:none}
+.date:focus-within,.pick:focus-within{outline:2px solid rgb(var(--hot));outline-offset:1px}
+/* 透明地鋪滿整個框，點哪裡都會打開日期選單；不讓它用自己的最小寬高 */
+.date input{position:absolute;inset:0;display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;margin:0;padding:0;border:0;opacity:0;-webkit-appearance:none;appearance:none;font-size:16px;cursor:pointer}
+.date input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.pick .dot{position:relative;z-index:1;pointer-events:none}
+.pick select{position:absolute;inset:0;width:100%;height:100%;padding:0 34px 0 32px;border:0;outline:0;background:none;color:inherit;font:inherit;font-size:16px;-webkit-appearance:none;appearance:none;cursor:pointer}
+.pick option{background:var(--bg);color:var(--ink)}
+.arrow{flex:none;width:44px;min-height:44px;padding:0}
+details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline}
+textarea.field{resize:vertical;line-height:1.6}
+.field:disabled{opacity:.75}
+.pick.plain select{padding-left:14px}
+.hint{padding:12px;border-radius:16px;background:rgba(var(--hot),.12);display:grid;gap:8px;font-size:15px}
+.hint.ask{border:1px solid var(--warn)}
+.slot{display:flex;gap:10px;align-items:flex-start}.slot>.num{width:22px;line-height:48px;text-align:right}
+.slot+.slot{padding-top:12px;border-top:1px solid color-mix(in srgb,var(--edge) 60%,transparent)}
+.tools .ghost{min-height:44px;font-size:14px;padding:0 14px}
+.swatch{display:flex;align-items:center;gap:12px;min-height:60px;padding:0 18px 0 10px;text-align:left}
+.swatch i{width:40px;height:40px;border-radius:50%;box-shadow:inset 0 4px 6px rgba(255,255,255,.75),inset 0 -6px 10px rgba(0,0,0,.18),0 6px 12px -6px var(--shade)}
+.swatch[aria-pressed=true]{border-color:var(--line)}
+.thumb{width:56px;height:56px;border-radius:10px;object-fit:contain;background:var(--field)}
+/* 連線揭曉：整個 App 最華麗的一刻。不加動畫時的樣子就是最後的畫面 */
+.stage{overflow:hidden auto;justify-content:flex-start;background:radial-gradient(70% 46% at 50% 40%,rgba(var(--hot),.42),transparent),rgba(5,3,7,.84);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.light .stage{background:radial-gradient(70% 46% at 50% 40%,rgba(var(--hot),.5),transparent),rgba(255,246,238,.9)}
+.sky{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.mote{position:absolute;width:var(--s);height:var(--s);border-radius:50%;opacity:.85;background:radial-gradient(circle at 32% 26%,#fff 0 14%,rgba(255,255,255,.28) 30%,rgba(var(--hot),.5) 70%,rgba(255,255,255,.75));box-shadow:0 0 14px rgba(var(--hot),.7);animation:bloom .8s var(--d) backwards,bob var(--t) var(--d) ease-in-out infinite alternate}
+@keyframes bob{to{transform:translate(8px,-22px)}}
+.rays{position:absolute;left:50%;top:40%;width:1100px;height:1100px;margin:-550px;opacity:.5;background:repeating-conic-gradient(rgba(255,255,255,.3) 0 3deg,transparent 7deg 15deg,rgba(var(--hot),.5) 19deg 21deg,transparent 26deg 30deg);-webkit-mask-image:radial-gradient(closest-side,#000 10%,transparent 78%);mask-image:radial-gradient(closest-side,#000 10%,transparent 78%);animation:bloom .9s 1.05s cubic-bezier(.2,.8,.3,1) backwards,spin 60s 1.05s linear infinite}
+.light .rays{opacity:.8}
+.flash{position:absolute;left:50%;top:40%;width:420px;height:420px;margin:-210px;border-radius:50%;opacity:0;background:radial-gradient(closest-side,#fff,rgba(var(--hot),.7) 40%,transparent);animation:flash .9s 1s ease-out}
+.reveal{position:relative;margin:auto 0;width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:8px 6px}
+.reveal>*{flex:none}
+.reveal:focus{outline:none}
+/* 文字後面墊一層柔和的底，光芒穿過時仍清楚 */
+.stage{--plate:rgba(16,6,11,.8)}.light .stage{--plate:rgba(255,248,242,.86)}
+.reveal-line,.prize{position:relative;z-index:3;padding:8px 26px;border-radius:22px;background:var(--plate);box-shadow:0 0 22px 14px var(--plate)}
+.stage .ghost{background-color:var(--plate)}
+.reveal-line{font-size:16px;text-shadow:var(--halo)}.reveal-line b{font-size:18px}
+.unbox{position:relative;display:grid;place-items:center;width:100%;min-height:230px}
+.unbox>*{grid-area:1/1}
+.gift{width:230px;height:230px;overflow:visible;filter:drop-shadow(0 14px 22px var(--shade)) drop-shadow(0 0 18px rgba(var(--hot),.55));animation:drop .6s cubic-bezier(.3,1.5,.5,1),wiggle .42s .6s ease-in-out}
+.g-hot{stop-color:rgb(var(--hot))}.g-pale{stop-color:color-mix(in srgb,rgb(var(--hot)) 45%,#fff)}
+.lid,.base,.beam{transform-box:view-box;transform-origin:110px 112px}
+.lid{transform:translate(30px,-36px) rotate(17deg);animation:lid .75s 1.02s cubic-bezier(.2,1.3,.4,1) backwards}
+.beam{opacity:.6;filter:blur(7px);animation:beam .6s 1.05s ease-out backwards}
+.has-picture .gift{opacity:0;animation:drop .6s cubic-bezier(.3,1.5,.5,1),wiggle .42s .6s ease-in-out,gone 1.5s}
+.picture{z-index:1;display:flex;max-width:100%;padding:9px;border-radius:20px;background:linear-gradient(140deg,rgba(255,255,255,.6),rgba(255,255,255,.14) 40%,rgba(var(--hot),.55));box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 26px 50px -18px var(--shade),0 0 60px -10px rgba(var(--hot),.9);animation:emerge .85s 1.15s cubic-bezier(.2,1.25,.35,1) backwards}
+/* 完整顯示：只縮小，不裁切、不變形，角也不切 */
+.reveal-pic{display:block;width:auto;height:auto;max-width:100%;max-height:min(44dvh,440px);object-fit:contain}
+.spark{z-index:2;width:var(--s);height:var(--s);border-radius:38% 62% 55% 45%;opacity:0;background:linear-gradient(140deg,#fff,rgba(var(--hot),.75));box-shadow:0 0 10px rgba(var(--hot),.9);animation:spark 1.5s calc(1.04s + var(--d)) cubic-bezier(.1,.8,.4,1)}
+.prize{font-size:30px;line-height:1.3;max-width:100%;text-shadow:0 0 26px rgb(var(--hot)),var(--halo);animation:emerge .8s 1.25s cubic-bezier(.2,1.3,.35,1) backwards}
+.light .prize{text-shadow:0 0 18px #fff}
+.reveal-actions{display:grid;gap:10px;width:100%;margin-top:6px;animation:show .4s 1.75s backwards}
+.now .rays{animation:spin 60s linear infinite}.now .gift,.now .lid,.now .beam,.now .picture,.now .prize,.now .reveal-actions{animation:none}
+@keyframes drop{from{transform:translateY(-70vh) rotate(-8deg)}}
+@keyframes wiggle{20%{transform:rotate(-5deg)}45%{transform:rotate(5deg) scale(1.03)}70%{transform:rotate(-4deg) scale(1.05)}}
+@keyframes lid{from{transform:none}45%{transform:translate(14px,-120px) rotate(40deg)}}
+@keyframes beam{from{opacity:0;transform:scaleY(.1)}}
+@keyframes gone{0%,76%{opacity:1}}
+@keyframes flash{from{opacity:0;transform:scale(.2)}25%{opacity:.95}to{opacity:0;transform:scale(2.4)}}
+@keyframes bloom{from{opacity:0}}
+@keyframes spin{to{rotate:360deg}}
+@keyframes emerge{from{opacity:0;transform:translateY(70px) scale(.25)}}
+@keyframes spark{from{opacity:1;transform:scale(.2)}60%{opacity:1}to{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+@keyframes show{from{opacity:0;visibility:hidden}}
+/* 還沒安裝時的引導 */
+.install{padding-top:calc(14px + var(--sat));align-items:center;text-align:center;justify-content:safe center;gap:16px;--dock:24px}
+.install img{border-radius:20px;box-shadow:0 16px 36px -12px rgba(var(--hot),.8)}
+.install ol{width:100%;margin:0;padding:20px 18px;list-style:none;counter-reset:step;gap:18px;text-align:left}
+.install li{display:flex;gap:12px;align-items:flex-start;counter-increment:step}
+.install li::before{content:counter(step);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 15px/1 'Bingo Num',sans-serif;background:rgba(var(--hot),.5)}
+.install li span{padding-top:2px}
+.share-icon{width:22px;height:22px;vertical-align:-5px;margin:0 3px}
+/* 從主畫面打開時，iPhone 的時間和電量是白字；淺色系要在後面墊一點深色 */
+@media (display-mode:standalone){.light .app::after{content:"";position:absolute;z-index:4;inset:0 0 auto;height:var(--sat);background:linear-gradient(rgba(110,50,76,.62),rgba(110,50,76,.34) 70%,transparent);pointer-events:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 連結也可以長得像按鈕 */
+a.cta,a.ghost{display:flex;align-items:center;justify-content:center;color:inherit;text-decoration:none;text-align:center}
+.lang-toggle{align-self:center;min-height:44px;font-size:14px}
+.landing .card{width:100%;text-align:left}
