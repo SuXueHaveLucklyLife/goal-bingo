@@ -51,5 +51,5 @@ export default defineConfig({
   plugins: [head(), offline()],
   build: { assetsInlineLimit: 0, sourcemap: false, modulePreload: { polyfill: false } },
   server: { port: 5283, strictPort: true },
-  test: { include: ['tests/**/*.test.ts'] },
+  test: { include: ['tests/**/*.test.ts'], env: { TZ: 'Asia/Taipei' } }, // 有些測試檢查台灣午夜，在哪個時區的電腦上跑都要一樣
 });

@@ -122,7 +122,7 @@ svg path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;str
 .urgent b{white-space:nowrap}
 .row{display:flex;align-items:center;gap:10px}
 .row.top{align-items:flex-start}.row.top h2{flex:1;min-width:0}
-.two{align-items:start;display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px}
+.two{align-items:end;display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .three .ghost{padding:0 4px}
 .stack{display:grid;gap:6px;font-size:14px;min-width:0}
