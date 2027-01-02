@@ -64,7 +64,7 @@ Install it **before** you write your goals. The Home Screen app and Safari keep 
 
 I came up with the idea, set the requirements, made the product design decisions and tested it on an iPhone. The code was written with Claude Code, Anthropic's AI coding tool.
 
-This public version grew out of one I made for myself. It adds two languages, a choice of year, new-year reset and the online demo. I tested the online demo on a real iPhone, both in Safari and from the Home Screen, including offline use and restoring a backup. Every update also has to pass automated tests in Chrome and in WebKit, the engine Safari uses, before it's published. The demo doesn't include push reminders, so that iPhone test didn't cover them.
+This public version grew out of one I made for myself. It adds two languages, a choice of year, new-year reset and the online demo. I tested the online demo on an iPhone 11 Pro with iOS 27.2.1, both in Safari and from the Home Screen, including offline use and restoring a backup. Every update also has to pass automated tests in Chrome and in WebKit, the engine Safari uses, before it's published. The demo doesn't include push reminders, so that iPhone test didn't cover them.
 
 ## For developers
 
