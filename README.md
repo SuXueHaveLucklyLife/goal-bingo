@@ -6,7 +6,7 @@ Goal Bingo puts your 16 goals for the year on a 4 × 4 bingo board. You also wri
 
 I wanted to turn a year of goals into a game: every completed line earns me a reward. The rewards are hidden because not knowing what's next makes me want to finish one more square.
 
-**Try it online: coming soon**
+**[Try it online](https://suxuehavelucklylife.github.io/goal-bingo/)**. Look around the sample board or make your own. No sign-up.
 
 <p align="center">
   <img src="docs/screenshots/en-board.jpg" width="300" alt="A 4 by 4 board of goals in dark rose glass, with four completed lines lit up">
@@ -43,7 +43,7 @@ I wanted to turn a year of goals into a game: every completed line earns me a re
 
 ## Install it on an iPhone
 
-You'll need the address of a running copy: the online version when it's ready, or [your own](#host-your-own).
+Use the [online version](https://suxuehavelucklylife.github.io/goal-bingo/) or [host your own](#host-your-own). The online version doesn't include push reminders.
 
 1. Open the address in Safari.
 2. Open the share menu and tap **Add to Home Screen**.

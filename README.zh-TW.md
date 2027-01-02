@@ -6,7 +6,7 @@
 
 我想把一年的目標變成一場遊戲：每連成一條線，就獎勵自己一次。把獎勵藏起來，是因為不知道會抽到什麼，更讓人想完成下一格。
 
-**線上試玩：即將推出**
+**[線上試玩](https://suxuehavelucklylife.github.io/goal-bingo/)**：可以先看範例，或直接建立自己的賓果板，不用註冊。
 
 <p align="center">
   <img src="docs/screenshots/zh-board.jpg" width="300" alt="玫瑰色玻璃質感的 4 × 4 目標板，四條連成的線亮起來">
@@ -43,7 +43,7 @@
 
 ## 安裝到 iPhone
 
-你需要一個可以打開的網址：等線上版推出，或是[自己架設](#自己架設)。
+可以用[線上版](https://suxuehavelucklylife.github.io/goal-bingo/)，或是[自己架設](#自己架設)。線上版不含到期通知。
 
 1. 用 Safari 打開網址。
 2. 打開分享選單，點「加入主畫面」。
